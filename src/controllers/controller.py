@@ -1,21 +1,40 @@
+import os
+from models.model import SistemaGestionTurnos
+
+ARCHIVO_ESTADO = "turnos_estado.json"
+
 class Controller:
-    def __init__(self, model, view):
+    def __init__(self, model: SistemaGestionTurnos, view):
         self.model = model
         self.view = view
-        
-        # Bind view events to controller methods
-        self.view.some_button_command = self.handle_button_click
+        self.view.set_controller(self)
+        self._refrescar()
 
-    def handle_button_click(self):
-        # Example of handling a button click
-        data = self.model.get_data()
-        self.view.update_display(data)
+    def tomar_turno(self, prioritario: bool):
+        nombre = self.view.get_nombre()
+        if not nombre:
+            self.view.mostrar_mensaje("⚠ Ingresa un nombre", color="#0008FF")
+            return
+        numero = self.model.tomar_turno(nombre, prioritario)
+        self.view.limpiar_nombre()
+        self.view.mostrar_mensaje(f"✓ Turno asignado: {numero}", color="#83e60a")
+        self._refrescar()
 
-    def update_model(self, new_data):
-        self.model.set_data(new_data)
-        self.view.update_display(new_data)
-    
-    def update_view(self):
-        """Update the view with data from the model."""
-        data = self.model.get_data()  # Supongamos que el modelo tiene un método get_data()
-        self.view.update_label(data)
+    def atender_siguiente(self):
+        cliente = self.model.atender_siguiente()
+        if cliente:
+            self.view.mostrar_mensaje(
+                f"✓ Atendiendo: {cliente['numero']} — {cliente['nombre']}",
+                color="#64B5F6"
+            )
+        else:
+            self.view.mostrar_mensaje("⚠ No hay turnos en espera", color="#1C5F4A")
+        self._refrescar()
+
+    def guardar_estado(self):
+        self.model.guardar_estado(ARCHIVO_ESTADO)
+        self.view.mostrar_mensaje("✓ Estado guardado correctamente", color="#83e60a")
+
+    def _refrescar(self):
+        self.view.actualizar_cola(self.model.ver_cola())
+        self.view.actualizar_historial(self.model.historial())

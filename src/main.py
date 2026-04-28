@@ -1,19 +1,32 @@
-# filepath: /tkinter-mvc-app/tkinter-mvc-app/src/main.py
-
 import tkinter as tk
+import os
+from models.model import SistemaGestionTurnos
 from views.view import View
 from controllers.controller import Controller
-from models.model import DataModel as Model
+
+ARCHIVO_ESTADO = "turnos_estado.json"
 
 def main():
+    # --------------- VENTANA PRINCIPAL -------------------
     root = tk.Tk()
-    root.title("Tkinter MVC App")
-    
-    model = Model()
-    model.add_data("Sample Data option 1")
+    root.title("Sistema de Turnos - Hospital 10 de Octubre")
+    root.geometry("900x600")
+    root.minsize(700, 450)
+    root.configure(bg="#ffffff")
+
+    # ------------- MVC -------------------
+    # 1. Modelo
+    if os.path.exists(ARCHIVO_ESTADO):
+        model = SistemaGestionTurnos.cargar_estado(ARCHIVO_ESTADO)
+    else:
+        model = SistemaGestionTurnos("Hospital 10 de Octubre")
+
+    # 2. Vista
     view = View(root)
-    controller = Controller(view,model)
-    
+
+    # 3. Controlador
+    controller = Controller(model, view)
+
     root.mainloop()
 
 if __name__ == "__main__":
